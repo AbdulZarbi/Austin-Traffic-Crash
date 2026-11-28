@@ -1,4 +1,18 @@
-.Rproj.user
+# macOS
+.DS_Store
+
+# R / RStudio session files (personal, not reproducible)
 .Rhistory
 .RData
 .Ruserdata
+.Rproj.user/
+
+# Secrets and local tool settings
+.env
+.claude/settings.local.json
+
+# Tableau autosave / recovery files
+*.twbr
+
+# Full crash download (~236k rows) is rebuilt by scripts/01_download.R
+data/raw/large/
