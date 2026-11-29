@@ -25,7 +25,7 @@ _Tableau Public link to come (step 7)._
 |---|---|
 | Dataset | [Austin Crash Report Data - Crash Level Records](https://data.austintexas.gov/d/y2wy-tgr5) (`y2wy-tgr5`) |
 | Source | City of Austin open data, built from TxDOT CRIS peace officer crash reports |
-| Coverage | City of Austin full-purpose limits, last 10 years, lagged about 2 weeks |
+| Coverage | City of Austin full-purpose limits, all public safety jurisdictions (not only APD), last 10 years, lagged about 2 weeks |
 | License | Public domain ([City of Austin Open Data Terms of Use](https://data.austintexas.gov/stories/s/ranj-cccq)) |
 | Grain | One row per crash |
 
