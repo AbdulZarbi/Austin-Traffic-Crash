@@ -16,3 +16,6 @@
 
 # Full crash download (~236k rows) is rebuilt by scripts/01_download.R
 data/raw/large/
+
+# Clean crash table (~15 MB, changes with every portal refresh) is rebuilt by scripts/02_clean.R
+data/clean/austin_crashes_clean.csv.gz

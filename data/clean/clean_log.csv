@@ -1,0 +1,15 @@
+step,value
+portal version (UTC),2026-11-27 10:10:57
+data through,2026-11-13
+raw file md5,5ba1a93d0320538297f96590871b4fd9
+raw download,235837
+after dropping is_deleted,235837
+clean table (one row per crash),235837
+  flagged: is_temp_record,3
+  flagged: sev_death_mismatch,43
+  no location (lat/long missing),1928
+  speed limit not reported,51489
+  KSI crashes,8251
+  fatal crashes (death_cnt > 0),1341
+  people killed (sum death_cnt),1415
+clean CSV md5 (uncompressed),b4f82e2b82c1efcb54400530b75fb65b
