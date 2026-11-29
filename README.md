@@ -1,8 +1,8 @@
 # Austin Traffic Crashes: Where and When People Are Killed or Seriously Hurt
 
 > **Status: rebuild in progress.** This repo is being rebuilt step by step
-> (one pull request per step). The findings, figures and dashboard link will be
-> added once the analysis is done and checked.
+> (one pull request per step). The first findings are below; rates per resident,
+> figures and the dashboard link come next.
 
 **Question:** Where and when do crashes that kill or seriously injure people
 happen in Austin, and has that changed since the city adopted Vision Zero
@@ -12,8 +12,36 @@ in 2016?
 
 ## Key findings
 
-_To come after the analysis (step 5). Each finding will give a number, the
-date range and the filters used._
+Police-reported crashes inside current City of Austin limits, one row per crash,
+data through 2026-11-13 (download of 2026-11-28). Years are Austin local time; 2026
+is partial and left out. Counts, not rates (rates per resident come next).
+"Before" is 2010–2015, "after" is 2021–2025 unless stated; 2016, the year the
+Vision Zero Action Plan was adopted, is shown on its own. Numbers come from
+[`output/tables/`](output/tables/), mainly `analysis_summary.csv`.
+
+1. **Fatal crashes went up by half.** They rose from 65 a year in 2010–2015 to
+   97 a year in 2021–2025 (+50%). That's 69.5 people killed a year before and 103.4
+   after. Every year from 2021 to 2025 (86–111 fatal crashes) is above every year
+   from 2010 to 2014 (48–73); 2015, Austin's worst year before Vision Zero, had 93.
+2. **Serious-injury crashes were flat.** They averaged 430 a year in 2010–2015
+   and 430 a year in 2021–2024. 2025 is lower (285), but that looks like a change
+   in how injuries are coded, not a real drop (see Limitations).
+3. **More than half of fatal crashes happen at night.** From 2021 to 2025, crashes between 8 pm and
+   5 am (clock time) were 28% of all crashes but 39% of KSI crashes and 56% of
+   fatal crashes. This isn't new: in 2010–2015 the shares were 25%, 36% and 55%.
+4. **Pedestrians are a growing share of the dead.** They were 38% of the people
+   killed in 2021–2025 (195 of 517), up from 29% in 2010–2015 (122 of 417).
+5. **IH 35 stands out.** IH 35, counting its main lanes, service roads and
+   ramps, had 371 KSI crashes in 2021–2025. That's 15% of the city total, with
+   101 fatal crashes and 114 people killed. About 50 more have an IH 35 address
+   but were filed under another street, most of them at an intersection. The next highest are Lamar
+   (115) and MoPac (112). Some named roads are sections of highways: Research Blvd
+   and Ed Bluestein are US 183, and Ben White is US 290 / SH 71. Grouped by highway
+   number, US 290 / SH 71 (214) and US 183 (179) come second and third.
+
+These are comparisons over time, not cause and effect: they don't separate
+Vision Zero from other trends, such as the rise in traffic deaths seen across the
+US after 2020.
 
 ## Dashboard
 
@@ -41,14 +69,28 @@ _Planned pipeline. Each script will be added in its own pull request._
 | 2 | `scripts/02_clean.R` | One row per crash with real types. Austin local date, hour and weekday (checked against the UTC column). Severity labels from the portal codes. Fatal / serious / KSI flags counted from people (`death_cnt`, `sus_serious_injry_cnt`), plus KSI by pedestrian, bicycle, motorcycle and micromobility. Flags temporary records and the 43 crashes coded Killed with no death recorded. Rows kept and flagged at each step are in `data/clean/clean_log.csv` |
 | 3 | `sql/03_load_mysql.sh` + `.sql` | Loads the clean table into MySQL (schema `austin_crash`, table `crashes`, plus the clean log). Explicit types: local `DATETIME`, `BOOLEAN` flags, exact `DECIMAL` coordinates, UTF-8 text. Stops if MySQL raised any warning while loading, or if row counts and KSI / fatal / death totals differ from `clean_log.csv`. The new tables replace the old ones only after every check passes |
 | 4 | `scripts/04_validate.R` | Checks row counts and totals against the portal |
-| 5 | `scripts/05_analysis.R` | Killed or seriously injured (KSI) crashes by year, hour and weekday, corridor, and pedestrian or cyclist involvement; rates per 100,000 residents |
+| 5 | `scripts/05_analysis.R` | Killed or seriously injured (KSI) crashes by year and by period before and after 2016. People killed or seriously injured by travel mode. KSI crashes by weekday × hour and by corridor for 2021–2025. Corridors come from cleaning the reported street name: directions and suffixes dropped, highway spellings merged, and the street in `address_display` used when the officer wrote "NOT REPORTED". Checks totals against `clean_log.csv` and writes six tables to `output/tables/` |
 | 6 | `scripts/06_figures.R` | Figures for this README |
 | 7 | `scripts/07_tableau_export.R` | Tidy extract for the Tableau Public map |
 
 ## Limitations
 
-_To be written with the findings. Known so far:_
-
+- **Counts, not rates.** Austin's population grew over the period, so part of
+  any rise in counts is growth. Rates per 100,000 residents come in the next step.
+- **2025 serious injuries.** The number of people seriously injured falls by about
+  a quarter in 2025 (420 to 307) while deaths don't. In the same year, crashes coded
+  "incapacitating" shrink and "non-incapacitating" grow. That looks like a change
+  in injury coding, so fatal and serious numbers are reported separately, and the
+  serious-injury comparison uses 2021–2024.
+- **Total crashes fell** (13,897 a year in 2010–2015, 12,798 in 2021–2025) while
+  KSI crashes didn't. That suggests fewer minor crashes are being reported. Any
+  "share of all crashes" depends on it.
+- **"Night" means clock hours** (8 pm to 4:59 am), not darkness: sunset moves with
+  the season. In the weekday × hour table, hours 0–4 sit on the next calendar day,
+  so 1 am Saturday is Friday night.
+- **Corridor counts come from the street the officer reported.** A crash at an
+  intersection counts for one street only, and long roads rank high partly
+  because they are long.
 - Police-reported crashes only. Minor crashes with no report are missing.
 - The latest two weeks or so are not yet in the data, and recent records can
   still change as reports are reviewed.
@@ -59,7 +101,7 @@ _To be written with the findings. Known so far:_
   severity code marks 1,384 crashes as Killed, but 43 of them record no death,
   so they are not counted as fatal (they're flagged `sev_death_mismatch`).
 - 3 temporary records are police-reported fatal crashes that aren't in TxDOT CRIS
-  yet. They are kept. One of them dates from January 2018.
+  yet. They are kept. One of them dates from January 2018; none falls in 2021–2025.
 - Speed limit is not reported for about 22% of crashes, and how it's coded changes
   over the years (0 in 2010–2014, -1 from 2012 on).
 - 2026 is a partial year (data through 2026-11-13), and its last weeks are likely
@@ -71,7 +113,8 @@ _Steps will be filled in as the scripts land._
 
 1. Clone this repo and open `Austin_Traffic_Crash.Rproj` in RStudio.
 2. Run the scripts in `scripts/` in number order. `01_download.R` takes about
-   1½ minutes; `02_clean.R` about 10 seconds.
+   1½ minutes; `02_clean.R` about 10 seconds; `05_analysis.R` a few seconds.
+   Step 5 reads the clean file directly, so the MySQL copy (next step) is optional.
 3. Optional MySQL copy (MySQL 8.0.17 or later, server setting `local_infile` ON). In a
    terminal at the project root:
 
@@ -95,7 +138,7 @@ Austin_Traffic_Crash/
 ├── sql/              # MySQL load script (step 3)
 ├── output/
 │   ├── figures/
-│   └── tables/
+│   └── tables/       # analysis results (small CSVs, committed)
 ├── reports/          # Quarto report
 ├── archive/          # first draft from 2025, kept for history (not used)
 └── LICENSE
@@ -108,10 +151,11 @@ Austin_Traffic_Crash/
 - [x] 2. Clean
 - [x] 3. Load to MySQL
 - [ ] 4. Validate
-- [ ] 5. Analysis
+- [x] 5. Analysis: counts by year, period, mode, weekday × hour and corridor
+- [ ] 5b. Rates per 100,000 residents (Census population)
 - [ ] 6. Figures
 - [ ] 7. Tableau Public map
-- [ ] README findings and limitations
+- [ ] README findings and limitations (first findings in; final pass after rates and figures)
 
 ## License
 
