@@ -1,0 +1,27 @@
+item,value
+portal version (UTC),2026-11-27 10:10:57
+clean CSV md5 (uncompressed),b4f82e2b82c1efcb54400530b75fb65b
+data through,2026-11-13
+partial year left out of comparisons,2026
+"crashes per year, 2010-2015",13896.8
+"crashes per year, 2021-2025",12797.6
+"fatal crashes per year, 2010-2015",65
+"fatal crashes per year, 2021-2025",97.4
+"people killed per year, 2010-2015",69.5
+"people killed per year, 2021-2025",103.4
+"serious-injury crashes per year, 2010-2015",430.2
+"serious-injury crashes per year, 2021-2024",430
+"serious-injury crashes, 2025",285
+"KSI crashes per year, 2010-2015",483.8
+"KSI crashes per year, 2021-2024",519.5
+"2010-2015: night (8pm-5am) share of all / KSI / fatal crashes, %",25.3 / 35.7 / 55.4
+"2021-2025: night (8pm-5am) share of all / KSI / fatal crashes, %",27.6 / 39.3 / 55.6
+"2010-2015: pedestrians, share of people killed, %",29.3 (122 of 417)
+"2021-2025: pedestrians, share of people killed, %",37.7 (195 of 517)
+2021-2025: IH 35 KSI crashes / fatal / killed,371 / 101 / 114
+"2021-2025: IH 35 share of KSI crashes, %",15.2
+2021-2025: Lamar KSI crashes,115
+2021-2025: MoPac KSI crashes,112
+2021-2025: US 290 / SH 71 incl. Ben White,"214 KSI, 53 fatal"
+"2021-2025: US 183 incl. Research, Ed Bluestein","179 KSI, 39 fatal"
+R / readr / dplyr / tidyr versions,4.4.1 / 2.1.5 / 1.1.4 / 1.3.1
