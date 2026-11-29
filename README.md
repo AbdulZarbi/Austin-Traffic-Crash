@@ -25,7 +25,7 @@ _Tableau Public link to come (step 7)._
 |---|---|
 | Dataset | [Austin Crash Report Data - Crash Level Records](https://data.austintexas.gov/d/y2wy-tgr5) (`y2wy-tgr5`) |
 | Source | City of Austin open data, built from TxDOT CRIS peace officer crash reports |
-| Coverage | City of Austin full-purpose limits, all public safety jurisdictions (not only APD), last 10 years, lagged about 2 weeks |
+| Coverage | City of Austin full-purpose limits, all public safety jurisdictions (not only APD). Download of 2026-11-28: crashes from 2010-01-01 through 2026-11-13 (the portal lags about 2 weeks) |
 | License | Public domain ([City of Austin Open Data Terms of Use](https://data.austintexas.gov/stories/s/ranj-cccq)) |
 | Grain | One row per crash |
 
@@ -38,7 +38,7 @@ _Planned pipeline. Each script will be added in its own pull request._
 | Step | Script | What it does |
 |---|---|---|
 | 1 | `scripts/01_download.R` | Downloads the full dataset through the portal API and writes a download manifest |
-| 2 | `scripts/02_clean.R` | Parses dates and times, labels severity from the portal codes, removes duplicates and deleted records |
+| 2 | `scripts/02_clean.R` | Parses dates and times, labels severity from the portal codes, handles deleted and temporary records |
 | 3 | `sql/03_load_mysql.sql` | Loads the clean table into MySQL |
 | 4 | `scripts/04_validate.R` | Checks row counts and totals against the portal |
 | 5 | `scripts/05_analysis.R` | Killed or seriously injured (KSI) crashes by year, hour and weekday, corridor, and pedestrian or cyclist involvement; rates per 100,000 residents |

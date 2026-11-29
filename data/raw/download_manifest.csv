@@ -1,0 +1,2 @@
+dataset_id,dataset_name,source_url,license,portal_updated_utc,downloaded_utc,rows,columns,rows_is_deleted,rows_is_temp_record,rows_no_timestamp,first_crash_date,data_through,file_md5,r_version,readr_version
+y2wy-tgr5,Austin Crash Report Data - Crash Level Records,https://data.austintexas.gov/d/y2wy-tgr5,Public Domain,2026-11-27 10:10:57,2026-11-29 02:42:22,235837,47,0,3,0,2010-01-01,2026-11-13,5ba1a93d0320538297f96590871b4fd9,4.4.1,2.1.5
