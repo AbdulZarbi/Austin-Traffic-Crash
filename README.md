@@ -39,7 +39,7 @@ _Planned pipeline. Each script will be added in its own pull request._
 |---|---|---|
 | 1 | `scripts/01_download.R` | Downloads the full dataset through the portal API and writes a download manifest |
 | 2 | `scripts/02_clean.R` | One row per crash with real types. Austin local date, hour and weekday (checked against the UTC column). Severity labels from the portal codes. Fatal / serious / KSI flags counted from people (`death_cnt`, `sus_serious_injry_cnt`), plus KSI by pedestrian, bicycle, motorcycle and micromobility. Flags temporary records and the 43 crashes coded Killed with no death recorded. Rows kept and flagged at each step are in `data/clean/clean_log.csv` |
-| 3 | `sql/03_load_mysql.sql` | Loads the clean table into MySQL |
+| 3 | `sql/03_load_mysql.sh` + `.sql` | Loads the clean table into MySQL (schema `austin_crash`, table `crashes`, plus the clean log). Explicit types: local `DATETIME`, `BOOLEAN` flags, exact `DECIMAL` coordinates, UTF-8 text. Stops if MySQL raised any warning while loading, or if row counts and KSI / fatal / death totals differ from `clean_log.csv`. The new tables replace the old ones only after every check passes |
 | 4 | `scripts/04_validate.R` | Checks row counts and totals against the portal |
 | 5 | `scripts/05_analysis.R` | Killed or seriously injured (KSI) crashes by year, hour and weekday, corridor, and pedestrian or cyclist involvement; rates per 100,000 residents |
 | 6 | `scripts/06_figures.R` | Figures for this README |
@@ -72,6 +72,16 @@ _Steps will be filled in as the scripts land._
 1. Clone this repo and open `Austin_Traffic_Crash.Rproj` in RStudio.
 2. Run the scripts in `scripts/` in number order. `01_download.R` takes about
    1½ minutes; `02_clean.R` about 10 seconds.
+3. Optional MySQL copy (MySQL 8.0.17 or later, server setting `local_infile` ON). In a
+   terminal at the project root:
+
+   ```bash
+   bash sql/03_load_mysql.sh
+   ```
+
+   The wrapper unzips the clean file and checks its md5 and column order. It then runs
+   `sql/03_load_mysql.sql`, which asks for your MySQL password. The whole run takes about
+   5 seconds and ends with a summary table and `all checks PASS`.
 
 ## Repository layout
 
@@ -94,9 +104,9 @@ Austin_Traffic_Crash/
 ## Status
 
 - [x] 0. Repo structure, license, data notes
-- [ ] 1. Download
-- [ ] 2. Clean
-- [ ] 3. Load to MySQL
+- [x] 1. Download
+- [x] 2. Clean
+- [x] 3. Load to MySQL
 - [ ] 4. Validate
 - [ ] 5. Analysis
 - [ ] 6. Figures
