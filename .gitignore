@@ -19,3 +19,5 @@ data/raw/large/
 
 # Clean crash table (~15 MB, changes with every portal refresh) is rebuilt by scripts/02_clean.R
 data/clean/austin_crashes_clean.csv.gz
+# Uncompressed copy made for the MySQL load (sql/03_load_mysql.sql)
+data/clean/austin_crashes_clean.csv
