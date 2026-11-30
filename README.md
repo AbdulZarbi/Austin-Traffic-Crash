@@ -1,8 +1,8 @@
 # Austin Traffic Crashes: Where and When People Are Killed or Seriously Hurt
 
 > **Status: rebuild in progress.** This repo is being rebuilt step by step
-> (one pull request per step). The first findings are below; rates per resident,
-> figures and the dashboard link come next.
+> (one pull request per step). The first findings, with rates per resident, are
+> below; figures and the dashboard link come next.
 
 **Question:** Where and when do crashes that kill or seriously injure people
 happen in Austin, and has that changed since the city adopted Vision Zero
@@ -14,23 +14,30 @@ in 2016?
 
 Police-reported crashes inside current City of Austin limits, one row per crash,
 data through 2026-11-13 (download of 2026-11-28). Years are Austin local time; 2026
-is partial and left out. Counts, not rates (rates per resident come next).
-"Before" is 2010–2015, "after" is 2021–2025 unless stated; 2016, the year the
-Vision Zero Action Plan was adopted, is shown on its own. Numbers come from
-[`output/tables/`](output/tables/), mainly `analysis_summary.csv`.
+is partial and left out. "Before" is 2010–2015, "after" is 2021–2025 unless stated;
+2016, the year the Vision Zero Action Plan was adopted, is shown on its own.
+Austin's population grew 24% from 2010 to 2025, so the main trends are also given
+per 100,000 residents (Census Bureau estimates). Numbers come from
+[`output/tables/`](output/tables/), mainly `analysis_summary.csv` and `rates_summary.csv`.
 
 1. **Fatal crashes went up by half.** They rose from 65 a year in 2010–2015 to
    97 a year in 2021–2025 (+50%). That's 69.5 people killed a year before and 103.4
    after. Every year from 2021 to 2025 (86–111 fatal crashes) is above every year
    from 2010 to 2014 (48–73); 2015, Austin's worst year before Vision Zero, had 93.
-2. **Serious-injury crashes were flat.** They averaged 430 a year in 2010–2015
-   and 430 a year in 2021–2024. 2025 is lower (285), but that looks like a change
-   in how injuries are coded, not a real drop (see Limitations).
+   Population growth explains only part of it: per 100,000 residents, fatal crashes
+   rose about 30%, from 7.6 a year in 2010–2015 to 9.9 in 2021–2025.
+2. **Serious-injury crashes were flat.** They averaged 430 a year in 2010–2015 and
+   430 a year in 2021–2024. Because the city grew, the rate per 100,000 residents
+   fell 13% (50.2 to 43.7, 2010–2015 vs 2021–2024), but that drop is within normal
+   year-to-year swings. 2025 is lower again (285), which looks like a change in how
+   injuries are coded, not a real drop (see Limitations).
 3. **More than half of fatal crashes happen at night.** From 2021 to 2025, crashes between 8 pm and
    5 am (clock time) were 28% of all crashes but 39% of KSI crashes and 56% of
    fatal crashes. This isn't new: in 2010–2015 the shares were 25%, 36% and 55%.
 4. **Pedestrians are a growing share of the dead.** They were 38% of the people
    killed in 2021–2025 (195 of 517), up from 29% in 2010–2015 (122 of 417).
+   Pedestrian deaths per 100,000 residents rose by about two thirds, from 2.4 a year
+   to 4.0.
 5. **IH 35 stands out.** IH 35, counting its main lanes, service roads and
    ramps, had 371 KSI crashes in 2021–2025. That's 15% of the city total, with
    101 fatal crashes and 114 people killed. About 50 more have an IH 35 address
@@ -56,6 +63,7 @@ _Tableau Public link to come (step 7)._
 | Coverage | City of Austin full-purpose limits, all public safety jurisdictions (not only APD). Download of 2026-11-28: crashes from 2010-01-01 through 2026-11-13 (the portal lags about 2 weeks) |
 | License | Public domain ([City of Austin Open Data Terms of Use](https://data.austintexas.gov/stories/s/ranj-cccq)) |
 | Grain | One row per crash |
+| Population | U.S. Census Bureau city estimates for July 1 of each year (public domain): [2010–2020 intercensal](https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/intercensal/cities/) for 2010–2019, [Vintage 2025](https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/) for 2020–2025. Files and md5s in [`data/raw/census_manifest.csv`](data/raw/census_manifest.csv) |
 
 More detail, including the severity codes, is in [`data/raw/README.md`](data/raw/README.md).
 
@@ -70,18 +78,32 @@ _Planned pipeline. Each script will be added in its own pull request._
 | 3 | `sql/03_load_mysql.sh` + `.sql` | Loads the clean table into MySQL (schema `austin_crash`, table `crashes`, plus the clean log). Explicit types: local `DATETIME`, `BOOLEAN` flags, exact `DECIMAL` coordinates, UTF-8 text. Stops if MySQL raised any warning while loading, or if row counts and KSI / fatal / death totals differ from `clean_log.csv`. The new tables replace the old ones only after every check passes |
 | 4 | `scripts/04_validate.R` | Checks row counts and totals against the portal |
 | 5 | `scripts/05_analysis.R` | Killed or seriously injured (KSI) crashes by year and by period before and after 2016. People killed or seriously injured by travel mode. KSI crashes by weekday × hour and by corridor for 2021–2025. Corridors come from cleaning the reported street name: directions and suffixes dropped, highway spellings merged, and the street in `address_display` used when the officer wrote "NOT REPORTED". Checks totals against `clean_log.csv` and writes six tables to `output/tables/` |
+| 5b | `scripts/05b_rates.R` | Downloads Austin's population from the Census Bureau and turns the step 5 counts into rates per 100,000 residents, by year and by period. A period's rate is its total count divided by its total person-years. Checks that the county parts of Austin add up to the city total and that the step 5 tables come from the same data pull |
 | 6 | `scripts/06_figures.R` | Figures for this README |
 | 7 | `scripts/07_tableau_export.R` | Tidy extract for the Tableau Public map |
 
 ## Limitations
 
-- **Counts, not rates.** Austin's population grew over the period, so part of
-  any rise in counts is growth. Rates per 100,000 residents come in the next step.
+- **Rates are per resident.** Commuters and visitors drive in Austin too, and
+  how much people drive (vehicle miles) isn't in these rates. The population is the
+  Census estimate for July 1, so it's an estimate, not a count. There is no
+  estimate for 2026 yet, so the partial year has no rate.
+- **Same area for crashes and residents.** The crash data covers current city
+  limits for every year. Each Census series is also rebuilt on one recent set of
+  limits (2020 limits for 2010–2019, 2025 limits for 2020–2025), so the 2010 figure
+  (805,468) already includes areas annexed later; the 2010 Census itself counted
+  790,390 inside the limits of the time. Where the two series meet, April 2020 has
+  961,889 people on 2020 limits and 958,151 on 2025 limits (0.4% apart; the second
+  figure also includes corrections to the Census count). That small gap makes the
+  2010–2015 rates about 0.4% low.
 - **2025 serious injuries.** The number of people seriously injured falls by about
   a quarter in 2025 (420 to 307) while deaths don't. In the same year, crashes coded
   "incapacitating" shrink and "non-incapacitating" grow. That looks like a change
   in injury coding, so fatal and serious numbers are reported separately, and the
-  serious-injury comparison uses 2021–2024.
+  serious-injury comparison uses 2021–2024. For every crash with a
+  non-incapacitating injury, 2025 has 0.10 serious-injury crashes, below every
+  earlier year (0.13–0.18). 2023 and 2024 (0.15 and 0.14) are back in the
+  2010–2020 range after a high 2021–2022, so the shift looks limited to 2025.
 - **Total crashes fell** (13,897 a year in 2010–2015, 12,798 in 2021–2025) while
   KSI crashes didn't. That suggests fewer minor crashes are being reported. Any
   "share of all crashes" depends on it.
@@ -94,8 +116,6 @@ _Planned pipeline. Each script will be added in its own pull request._
 - Police-reported crashes only. Minor crashes with no report are missing.
 - The latest two weeks or so are not yet in the data, and recent records can
   still change as reports are reviewed.
-- Coverage follows *current* city limits, so areas annexed during the period
-  count for all years.
 - **Fatal crash** here means at least one person recorded killed (`death_cnt > 0`):
   1,341 crashes and 1,415 people in the 2026-11-28 download. The portal's crash
   severity code marks 1,384 crashes as Killed, but 43 of them record no death,
@@ -113,8 +133,10 @@ _Steps will be filled in as the scripts land._
 
 1. Clone this repo and open `Austin_Traffic_Crash.Rproj` in RStudio.
 2. Run the scripts in `scripts/` in number order. `01_download.R` takes about
-   1½ minutes; `02_clean.R` about 10 seconds; `05_analysis.R` a few seconds.
-   Step 5 reads the clean file directly, so the MySQL copy (next step) is optional.
+   1½ minutes; `02_clean.R` about 10 seconds; `05_analysis.R` and `05b_rates.R` a
+   few seconds each (`05b_rates.R` downloads about 10 MB from the Census Bureau the
+   first time). Step 5 reads the clean file directly, so the MySQL copy (next step)
+   is optional.
 3. Optional MySQL copy (MySQL 8.0.17 or later, server setting `local_infile` ON). In a
    terminal at the project root:
 
@@ -152,7 +174,7 @@ Austin_Traffic_Crash/
 - [x] 3. Load to MySQL
 - [ ] 4. Validate
 - [x] 5. Analysis: counts by year, period, mode, weekday × hour and corridor
-- [ ] 5b. Rates per 100,000 residents (Census population)
+- [x] 5b. Rates per 100,000 residents (Census population)
 - [ ] 6. Figures
 - [ ] 7. Tableau Public map
 - [ ] README findings and limitations (first findings in; final pass after rates and figures)
