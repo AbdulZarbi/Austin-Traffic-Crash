@@ -32,3 +32,21 @@ to any one person in the crash.
 | 3 | Possible injury |
 | 4 | Killed |
 | 5 | Not injured |
+
+## Census population (for rates)
+
+`scripts/05b_rates.R` downloads two U.S. Census Bureau files (public domain) into
+`data/raw/large/census/`, which is gitignored, and records their URLs, sizes and md5s
+in `census_manifest.csv` here. Austin is state `48`, place `05000`; summary level
+`162` is the whole city and `157` is the part of it in one county (Travis,
+Williamson, Hays and a zero-population part of Bastrop).
+
+| Years used | File | Series |
+|---|---|---|
+| 2010–2019 | `sub-est2020int.csv` (all US places, ~9 MB) | 2010–2020 intercensal estimates, adjusted to the 2020 Census |
+| 2020–2025 | `sub-est2025_48.csv` (Texas places) | Vintage 2025 estimates, released May 2026 |
+
+Each series uses one set of city limits for all its years (2020 limits and
+1 January 2025 limits), so the estimates count recently annexed areas in every
+year, as the crash data does. The yearly figures are in
+[`../clean/austin_population.csv`](../clean/austin_population.csv).
