@@ -1,8 +1,8 @@
 # Austin Traffic Crashes: Where and When People Are Killed or Seriously Hurt
 
 > **Status: rebuild in progress.** This repo is being rebuilt step by step
-> (one pull request per step). The first findings, with rates per resident, are
-> below; figures and the dashboard link come next.
+> (one pull request per step). The findings, rates per resident and figures are
+> below; the portal check and the dashboard link come next.
 
 **Question:** Where and when do crashes that kill or seriously injure people
 happen in Austin, and has that changed since the city adopted Vision Zero
@@ -19,6 +19,8 @@ is partial and left out. "Before" is 2010–2015, "after" is 2021–2025 unless 
 Austin's population grew 24% from 2010 to 2025, so the main trends are also given
 per 100,000 residents (Census Bureau estimates). Numbers come from
 [`output/tables/`](output/tables/), mainly `analysis_summary.csv` and `rates_summary.csv`.
+
+![Fatal and serious-injury crashes per 100,000 residents by year, 2010-2025](output/figures/fig1_fatal_serious_rates_by_year.png)
 
 1. **Fatal crashes went up by half.** They rose from 65 a year in 2010–2015 to
    97 a year in 2021–2025 (+50%). That's 69.5 people killed a year before and 103.4
@@ -37,7 +39,8 @@ per 100,000 residents (Census Bureau estimates). Numbers come from
 4. **Pedestrians are a growing share of the dead.** They were 38% of the people
    killed in 2021–2025 (195 of 517), up from 29% in 2010–2015 (122 of 417).
    Pedestrian deaths per 100,000 residents rose by about two thirds, from 2.4 a year
-   to 4.0.
+   to 4.0, while deaths of everyone else rose 14%. 2025 was lower (3.0), so one more
+   year will show whether that is a turn or a dip.
 5. **IH 35 stands out.** IH 35, counting its main lanes, service roads and
    ramps, had 371 KSI crashes in 2021–2025. That's 15% of the city total, with
    101 fatal crashes and 114 people killed. About 50 more have an IH 35 address
@@ -45,6 +48,12 @@ per 100,000 residents (Census Bureau estimates). Numbers come from
    (115) and MoPac (112). Some named roads are sections of highways: Research Blvd
    and Ed Bluestein are US 183, and Ben White is US 290 / SH 71. Grouped by highway
    number, US 290 / SH 71 (214) and US 183 (179) come second and third.
+
+| Who | Where |
+|---|---|
+| ![Pedestrian deaths per 100,000 residents by year](output/figures/fig2_pedestrian_deaths_by_year.png) | ![Top 10 streets by KSI crashes, 2021-2025](output/figures/fig4_top_corridors_ksi_2021_2025.png) |
+
+![KSI crashes by weekday and hour, 2021-2025](output/figures/fig3_ksi_weekday_hour_2021_2025.png)
 
 These are comparisons over time, not cause and effect: they don't separate
 Vision Zero from other trends, such as the rise in traffic deaths seen across the
@@ -79,7 +88,7 @@ _Planned pipeline. Each script will be added in its own pull request._
 | 4 | `scripts/04_validate.R` | Checks row counts and totals against the portal |
 | 5 | `scripts/05_analysis.R` | Killed or seriously injured (KSI) crashes by year and by period before and after 2016. People killed or seriously injured by travel mode. KSI crashes by weekday × hour and by corridor for 2021–2025. Corridors come from cleaning the reported street name: directions and suffixes dropped, highway spellings merged, and the street in `address_display` used when the officer wrote "NOT REPORTED". Checks totals against `clean_log.csv` and writes six tables to `output/tables/` |
 | 5b | `scripts/05b_rates.R` | Downloads Austin's population from the Census Bureau and turns the step 5 counts into rates per 100,000 residents, by year and by period. A period's rate is its total count divided by its total person-years. Checks that the county parts of Austin add up to the city total and that the step 5 tables come from the same data pull |
-| 6 | `scripts/06_figures.R` | Figures for this README |
+| 6 | `scripts/06_figures.R` | The four figures in this README (ggplot2 + patchwork), saved to `output/figures/`. Every plotted value is in the step 5 and 5b tables, which act as each figure's data table. Checks that all inputs come from the same data pull and that the period averages drawn match `vision_zero_period_rates.csv` |
 | 7 | `scripts/07_tableau_export.R` | Tidy extract for the Tableau Public map |
 
 ## Limitations
@@ -133,10 +142,10 @@ _Steps will be filled in as the scripts land._
 
 1. Clone this repo and open `Austin_Traffic_Crash.Rproj` in RStudio.
 2. Run the scripts in `scripts/` in number order. `01_download.R` takes about
-   1½ minutes; `02_clean.R` about 10 seconds; `05_analysis.R` and `05b_rates.R` a
-   few seconds each (`05b_rates.R` downloads about 10 MB from the Census Bureau the
-   first time). Step 5 reads the clean file directly, so the MySQL copy (next step)
-   is optional.
+   1½ minutes; `02_clean.R` about 10 seconds; `05_analysis.R`, `05b_rates.R` and
+   `06_figures.R` a few seconds each (`05b_rates.R` downloads about 10 MB from the
+   Census Bureau the first time). Step 5 reads the clean file directly, so the MySQL
+   copy (next step) is optional.
 3. Optional MySQL copy (MySQL 8.0.17 or later, server setting `local_infile` ON). In a
    terminal at the project root:
 
@@ -175,9 +184,9 @@ Austin_Traffic_Crash/
 - [ ] 4. Validate
 - [x] 5. Analysis: counts by year, period, mode, weekday × hour and corridor
 - [x] 5b. Rates per 100,000 residents (Census population)
-- [ ] 6. Figures
+- [x] 6. Figures
 - [ ] 7. Tableau Public map
-- [ ] README findings and limitations (first findings in; final pass after rates and figures)
+- [ ] README findings and limitations (findings, rates and figures in; final pass after steps 4 and 7)
 
 ## License
 
