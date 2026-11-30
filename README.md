@@ -2,7 +2,7 @@
 
 > **Status: rebuild in progress.** This repo is being rebuilt step by step
 > (one pull request per step). The findings, rates per resident and figures are
-> below; the portal check and the dashboard link come next.
+> below, checked against the portal; the dashboard link comes next.
 
 **Question:** Where and when do crashes that kill or seriously injure people
 happen in Austin, and has that changed since the city adopted Vision Zero
@@ -85,7 +85,7 @@ _Planned pipeline. Each script will be added in its own pull request._
 | 1 | `scripts/01_download.R` | Downloads the full dataset through the portal API and writes a download manifest |
 | 2 | `scripts/02_clean.R` | One row per crash with real types. Austin local date, hour and weekday (checked against the UTC column). Severity labels from the portal codes. Fatal / serious / KSI flags counted from people (`death_cnt`, `sus_serious_injry_cnt`), plus KSI by pedestrian, bicycle, motorcycle and micromobility. Flags temporary records and the 43 crashes coded Killed with no death recorded. Rows kept and flagged at each step are in `data/clean/clean_log.csv` |
 | 3 | `sql/03_load_mysql.sh` + `.sql` | Loads the clean table into MySQL (schema `austin_crash`, table `crashes`, plus the clean log). Explicit types: local `DATETIME`, `BOOLEAN` flags, exact `DECIMAL` coordinates, UTF-8 text. Stops if MySQL raised any warning while loading, or if row counts and KSI / fatal / death totals differ from `clean_log.csv`. The new tables replace the old ones only after every check passes |
-| 4 | `scripts/04_validate.R` | Checks row counts and totals against the portal |
+| 4 | `scripts/04_validate.R` | Checks the clean table against the portal by a second route: the portal's own server counts crashes, KSI and fatal crashes, people killed and seriously injured, pedestrians killed, severity code 4 and temporary records for each year (SoQL queries), and R counts the same from the clean file. It also checks all 168 weekday × hour cells of the published heatmap table against the portal. On the 2026-11-27 version every measure matches in all 17 years, and every cell matches. If the portal has refreshed since the download, it writes the differences to a temporary file instead of stopping. Results in `output/tables/portal_validation.csv` and `portal_validation_weekday_hour.csv` |
 | 5 | `scripts/05_analysis.R` | Killed or seriously injured (KSI) crashes by year and by period before and after 2016. People killed or seriously injured by travel mode. KSI crashes by weekday × hour and by corridor for 2021–2025. Corridors come from cleaning the reported street name: directions and suffixes dropped, highway spellings merged, and the street in `address_display` used when the officer wrote "NOT REPORTED". Checks totals against `clean_log.csv` and writes six tables to `output/tables/` |
 | 5b | `scripts/05b_rates.R` | Downloads Austin's population from the Census Bureau and turns the step 5 counts into rates per 100,000 residents, by year and by period. A period's rate is its total count divided by its total person-years. Checks that the county parts of Austin add up to the city total and that the step 5 tables come from the same data pull |
 | 6 | `scripts/06_figures.R` | The four figures in this README (ggplot2 + patchwork), saved to `output/figures/`. Every plotted value is in the step 5 and 5b tables, which act as each figure's data table. Checks that all inputs come from the same data pull and that the period averages drawn match `vision_zero_period_rates.csv` |
@@ -142,10 +142,10 @@ _Steps will be filled in as the scripts land._
 
 1. Clone this repo and open `Austin_Traffic_Crash.Rproj` in RStudio.
 2. Run the scripts in `scripts/` in number order. `01_download.R` takes about
-   1½ minutes; `02_clean.R` about 10 seconds; `05_analysis.R`, `05b_rates.R` and
-   `06_figures.R` a few seconds each (`05b_rates.R` downloads about 10 MB from the
-   Census Bureau the first time). Step 5 reads the clean file directly, so the MySQL
-   copy (next step) is optional.
+   1½ minutes; `02_clean.R` about 10 seconds; `04_validate.R`, `05_analysis.R`,
+   `05b_rates.R` and `06_figures.R` a few seconds each (`04_validate.R` queries the
+   portal; `05b_rates.R` downloads about 10 MB from the Census Bureau the first time).
+   Step 5 reads the clean file directly, so the MySQL copy (next step) is optional.
 3. Optional MySQL copy (MySQL 8.0.17 or later, server setting `local_infile` ON). In a
    terminal at the project root:
 
@@ -181,12 +181,12 @@ Austin_Traffic_Crash/
 - [x] 1. Download
 - [x] 2. Clean
 - [x] 3. Load to MySQL
-- [ ] 4. Validate
+- [x] 4. Validate against the portal
 - [x] 5. Analysis: counts by year, period, mode, weekday × hour and corridor
 - [x] 5b. Rates per 100,000 residents (Census population)
 - [x] 6. Figures
 - [ ] 7. Tableau Public map
-- [ ] README findings and limitations (findings, rates and figures in; final pass after steps 4 and 7)
+- [ ] README findings and limitations (findings, rates and figures in; final pass after step 7)
 
 ## License
 
