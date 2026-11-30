@@ -1,0 +1,17 @@
+item,value
+clean CSV md5 (uncompressed),b4f82e2b82c1efcb54400530b75fb65b
+Census files (md5),sub-est2020int.csv d267cc2edf017d7bbd7b602cffb01540; sub-est2025_48.csv 89291deb8ea69bf262c0330e22080b3b
+population July 1: 2010 / 2015 / 2025,805468 / 905738 / 1002632
+"population growth 2010-2025, %",24.5
+average population: 2010-2015 / 2021-2025,856368 / 987242
+fatal crashes per 100k: 2010-2015 / 2021-2025,7.59 / 9.87
+"fatal crash rate change 2021-2025 vs 2010-2015, %",30
+people killed per 100k: 2010-2015 / 2021-2025,8.12 / 10.47
+serious-injury crashes per 100k: 2010-2015 / 2021-2024,50.23 / 43.73
+"serious-injury crash rate change 2021-2024 vs 2010-2015, %",-13
+KSI crashes per 100k: 2010-2015 / 2021-2024,56.5 / 52.83
+"KSI crash rate change 2021-2024 vs 2010-2015, %",-6
+pedestrians killed per 100k: 2010-2015 / 2021-2025,2.37 / 3.95
+"pedestrian death rate change 2021-2025 vs 2010-2015, %",66
+April 2020 population: Census on 2020 limits / V2025 base on 2025 limits,961889 / 958151
+R / readr / dplyr / tidyr versions,4.4.1 / 2.1.5 / 1.1.4 / 1.3.1

@@ -80,8 +80,14 @@ crashes <- read_csv(
 )
 
 # ---- The file must be the one 02_clean.R logged ---------------------------------------
-clean_log <- read_csv(log_csv, col_types = cols(.default = col_character()))
-logged <- function(step) clean_log$value[clean_log$step == step]
+# trim_ws = FALSE keeps the indented step labels ("  KSI crashes") as written. Without it,
+# readr trims them, the lookup finds nothing, and stopifnot() passes on an empty comparison.
+clean_log <- read_csv(log_csv, col_types = cols(.default = col_character()), trim_ws = FALSE)
+logged <- function(step) {
+  v <- clean_log$value[clean_log$step == step]
+  if (length(v) != 1) stop("clean_log.csv has no single row named '", step, "'.")
+  v
+}
 stopifnot(
   nrow(crashes) == as.integer(logged("clean table (one row per crash)")),
   sum(crashes$ksi_crash)   == as.integer(logged("  KSI crashes")),

@@ -1,0 +1,7 @@
+period,years,n_years,avg_population,ksi_crashes_per_100k,fatal_crashes_per_100k,people_killed_per_100k,serious_injury_crashes_per_100k,people_seriously_injured_per_100k,pedestrians_killed_per_100k,pct_change_fatal_rate_vs_before,pct_change_killed_rate_vs_before,pct_change_serious_rate_vs_before,pct_change_ksi_rate_vs_before,pct_change_pedestrian_rate_vs_before
+2010-2015 (before),2010-2015,6,856368,56.5,7.59,8.12,50.23,58.15,2.37,0,0,0,0,0
+2016 (Action Plan year),2016-2016,1,921066,60.04,8.36,8.47,52.33,57.87,3.15,10,4,4,6,33
+"2017-2019 (after, before COVID)",2017-2019,3,939698,57.39,8.05,8.34,50.26,57.25,3.05,6,3,0,2,28
+2020 (pandemic year),2020-2020,1,962163,47.19,8.94,9.56,39.18,43.86,3.43,18,18,-22,-16,44
+"2021-2025 (after, recent)",2021-2025,5,987242,49.59,9.87,10.47,40.62,45.8,3.95,30,29,-19,-12,66
+"2021-2024 (after, recent, without 2025)",2021-2024,4,983394,52.83,9.97,10.63,43.73,49.67,4.19,31,31,-13,-6,77
