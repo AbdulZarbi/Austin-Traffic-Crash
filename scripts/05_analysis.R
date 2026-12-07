@@ -185,52 +185,9 @@ night        <- night_shares(recent_crashes)
 night_before <- night_shares(filter(crashes, year %in% 2010:2015))
 
 # ---- 5. Where: corridors, recent window -------------------------------------------------------
-# One label per road: drop the direction prefix and suffixes (N, BLVD, NB, SVRD ...) and give
-# highways one name. If the officer wrote "NOT REPORTED", use the street in address_display.
-corridor_of <- function(street, address) {
-  x <- ifelse(is.na(street) | street == "NOT REPORTED",
-              sub(" & .*$", "", sub("^[0-9]+ ", "", address)),   # "9500 IH 35" -> "IH 35"
-              street)
-  x <- gsub("\\s+", " ", trimws(toupper(x)))
-  # Officers sometimes put the house number in the street field too ("10000 BLOCK OF N IH 35
-  # NB", "3701 N IH 35"). Strip it only when a direction or highway word follows, so names
-  # that start with a number ("183 TOLL", "130 SB") are kept.
-  x <- sub("^[0-9]+ (BLOCK OF |BLK )?(?=([NSEW] |IH|US|SH|STATE|HIGHWAY|LOOP))", "", x, perl = TRUE)
-  x <- sub("^(N|S|E|W|NORTH|SOUTH|EAST|WEST) ", "", x)
-  x <- sub("^TO ", "", x)                             # ramps: "TO IH 35 NB RAMP"
-  highways <- c(                                      # regex on the start of the name -> label
-    "^(IH|I|INTERSTATE|INTERSTATE HWY|HIGHWAY|HWY)[ -]?35\\b" = "IH 35",
-    "^35( |$)"                                           = "IH 35",
-    "(^| )TO (IH|I)[ -]?35\\b"                           = "IH 35",   # "RIVERSIDE TO IH 35 NB RAMP"
-    "^(MOPAC|MO-PAC|MO PAC|LOOP 1|SL 1)\\b"               = "MOPAC (LOOP 1)",
-    "^(US HWY |US |SH )?183 ?A\\b"                        = "183A (TOLL)",  # its own toll road
-    "^(US|IH|HWY|US HWY|SH|STATE HIGHWAY)[ -]?183\\b"     = "US 183",
-    "^183( |$)"                                          = "US 183",
-    "^(US|HWY|US HWY|TOLL ROAD|SH|STATE HIGHWAY)[ -]?290\\b" = "US 290",
-    "^290( |$)"                                          = "US 290",
-    "^(SH|STATE HIGHWAY|HWY|IH)[ -]?71\\b"                = "SH 71",
-    "^(SH|STATE HIGHWAY)[ -]?45\\b"                       = "SH 45",
-    "^(SH|STATE HIGHWAY)[ -]?130\\b"                      = "SH 130",
-    "^(LOOP 360|CAPITAL OF TEXAS|CAPITOL OF TEXAS|CAPITAL OF TX)\\b" = "LOOP 360 (CAPITAL OF TEXAS)")
-  out <- rep(NA_character_, length(x))
-  for (p in names(highways)) out[is.na(out) & grepl(p, x)] <- highways[[p]]
-  # Farm / ranch roads: FM 620, RM 2222, RR 620 ... -> "FM/RM 620"
-  fm <- is.na(out) & grepl("^(FM|RM|RR|FARM TO MARKET|RANCH TO MARKET|RANCH RD)[ -]?[0-9]+\\b", x)
-  out[fm] <- paste("FM/RM", sub("^[^0-9]*([0-9]+).*$", "\\1", x[fm]))
-  # Other streets: strip trailing direction / type words (up to 3, e.g. "BLVD SVRD NB").
-  rest <- x
-  for (i in 1:3) rest <- sub(" (NB|SB|EB|WB|SVRD|SRD|SERVICE RD|FRONTAGE RD|BLVD|DR|ST|RD|AVE|LN|PKWY|HWY|EXPY|EXPWY|FWY|TRL|CIR)$", "", rest)
-  out <- ifelse(is.na(out), rest, out)
-  out <- ifelse(is.na(out) | out == "" | out == "NOT REPORTED", "(street not reported)", out)
-  # Guard: anything that still reads like IH 35 must have landed on IH 35.
-  stopifnot(!any(grepl("\\bI(H)? ?35\\b|INTERSTATE (HWY )?35\\b", x) & out != "IH 35"))
-  out
-}
-# Named roads that are sections of a highway. They stay under their street names, and this
-# column lets the README also give the ranking by highway number.
-highway_group <- c("US 183" = "US 183", "RESEARCH" = "US 183", "ED BLUESTEIN" = "US 183",
-                   "US 290" = "US 290 / SH 71", "SH 71" = "US 290 / SH 71",
-                   "BEN WHITE" = "US 290 / SH 71")
+# corridor_of() and highway_group live in scripts/lib/corridors.R, shared with 07_tableau_export.R
+# so the map and the corridor table use one definition.
+source(file.path("scripts", "lib", "corridors.R"))
 
 corridors <- recent_crashes |>
   filter(ksi_crash) |>
@@ -240,8 +197,8 @@ corridors <- recent_crashes |>
             people_killed          = sum(death_cnt),
             serious_injury_crashes = sum(serious_crash),
             # how many spellings were merged, and how many rows came from address_display
-            raw_street_names       = n_distinct(rpt_street_name[rpt_street_name != "NOT REPORTED"]),
-            street_from_address    = sum(is.na(rpt_street_name) | rpt_street_name == "NOT REPORTED"),
+            raw_street_names       = n_distinct(rpt_street_name[!uses_address(rpt_street_name)]),
+            street_from_address    = sum(uses_address(rpt_street_name)),
             .by = corridor) |>
   mutate(share_of_ksi_pct = round(100 * ksi_crashes / sum(ksi_crashes), 1),
          highway_group    = unname(highway_group[corridor])) |>
